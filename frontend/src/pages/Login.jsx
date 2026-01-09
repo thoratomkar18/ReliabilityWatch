@@ -63,6 +63,28 @@ export default function Login({ onLogin, onSwitchToRegister }) {
         }
     };
 
+    const handleDemoLogin = async () => {
+        try {
+            setLoading(true);
+            const res = await fetch("/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: "demo@watchtower.dev", password: "demo" })
+            });
+            const data = await res.json();
+            if (data.token) {
+                localStorage.setItem("token", data.token);
+                localStorage.setItem("userName", "Demo Recruiter");
+                localStorage.setItem("isDemo", "true"); // Flag for Tour
+                onLogin(data.user);
+            }
+        } catch (err) {
+            setError("Demo login failed. Please ensure seed script ran.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="flex min-h-screen items-center justify-center bg-black text-white">
             <div className="w-full max-w-md space-y-8 rounded-xl border border-white/10 bg-white/5 p-10 backdrop-blur-md">
@@ -105,9 +127,35 @@ export default function Login({ onLogin, onSwitchToRegister }) {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="group relative flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
+                            className="group relative flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 transition-all active:scale-95"
                         >
                             {loading ? "Signing in..." : "Sign in"}
+                        </button>
+                    </div>
+
+                    <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-white/10"></div>
+                        </div>
+                        <div className="relative flex justify-center text-sm">
+                            <span className="bg-[#0a0a0a] px-2 text-gray-500">Recruiters & Visitors</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setEmail("demo@watchtower.dev");
+                                setPassword("demo");
+                                // Small timeout to allow state update before auto-submit logic if we wanted, 
+                                // but simpler to just call a separate demo handler or auto-submit.
+                                // Let's just create a specific handler for clarity.
+                                handleDemoLogin();
+                            }}
+                            className="group relative flex w-full justify-center rounded-md border border-white/20 bg-white/5 px-4 py-2 text-sm font-medium text-white hover:bg-white/10 hover:border-white/30 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all active:scale-95"
+                        >
+                            ✨ Try Live Demo
                         </button>
                     </div>
                 </form>

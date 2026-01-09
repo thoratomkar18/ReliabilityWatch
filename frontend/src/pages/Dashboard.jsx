@@ -8,6 +8,7 @@ import AddServiceModal from "../components/AddServiceModal";
 import Navbar from "../components/Navbar";
 import Skeleton from "../components/Skeleton";
 import HeartbeatBar from "../components/HeartbeatBar";
+import DemoGuide from "../components/DemoGuide";
 import { metricsApi, fetchAlerts, fetchServices, deleteService } from "../services/metricsApi";
 import { Activity, Clock, AlertTriangle, ShieldAlert, RefreshCw, Calendar } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -139,6 +140,22 @@ const Dashboard = ({ onLogout }) => {
         }
     }, [loadMetrics]);
 
+    // Demo Tour Logic
+    const [showDemoTour, setShowDemoTour] = useState(false);
+
+    useEffect(() => {
+        const isDemo = localStorage.getItem("isDemo") === "true";
+        const tourCompleted = localStorage.getItem("demoTourCompleted") === "true";
+        if (isDemo && !tourCompleted) {
+            setShowDemoTour(true);
+        }
+    }, []);
+
+    const handleTourComplete = () => {
+        setShowDemoTour(false);
+        localStorage.setItem("demoTourCompleted", "true");
+    };
+
     // 3. Auto-Refresh every 30s
     useEffect(() => {
         if (!selectedServiceId) return;
@@ -157,7 +174,9 @@ const Dashboard = ({ onLogout }) => {
     ];
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-background relative">
+            {showDemoTour && <DemoGuide onComplete={handleTourComplete} />}
+
             <Navbar
                 userName={userName}
                 services={services}
@@ -214,6 +233,7 @@ const Dashboard = ({ onLogout }) => {
                             disabled={loadingMetrics}
                             className={cn(
                                 "p-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded-md transition-colors",
+                                "active:scale-95 transition-transform", // Micro interaction
                                 loadingMetrics && "cursor-not-allowed"
                             )}
                             title="Refresh Now"
@@ -224,7 +244,7 @@ const Dashboard = ({ onLogout }) => {
                 </div>
 
                 {/* Alerts Section (Keep at top) */}
-                <div className="mb-8">
+                <div id="alerts-section" className="mb-8">
                     {loadingMetrics || loadingServices ? (
                         <Skeleton className="h-32 w-full rounded-xl" />
                     ) : (
@@ -233,7 +253,7 @@ const Dashboard = ({ onLogout }) => {
                 </div>
 
                 {/* Heartbeat Section (New) */}
-                <div className="mb-8">
+                <div id="services-section" className="mb-8">
                     <div className="flex items-center justify-between mb-2">
                         <h3 className="text-sm font-medium text-gray-400">System Health Timeline ({timeRange === 1 ? 'Last 60 Minutes' : 'Recent History'})</h3>
                         <span className="text-xs text-gray-500">Updated: {lastUpdated.toLocaleTimeString()}</span>
@@ -246,7 +266,7 @@ const Dashboard = ({ onLogout }) => {
                 </div>
 
                 {/* Metric Cards */}
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
+                <div id="metrics-section" className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
                     <MetricCard
                         title="Uptime"
                         value={metrics.uptime.value}
